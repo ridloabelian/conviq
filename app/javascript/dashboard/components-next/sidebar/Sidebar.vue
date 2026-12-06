@@ -916,9 +916,7 @@ const menuItems = computed(() => {
       />
       <SidebarChangelogButton
         v-if="
-          isOnConviqCloud &&
-          !isACustomBrandedInstance &&
-          isEffectivelyCollapsed
+          isOnConviqCloud && !isACustomBrandedInstance && isEffectivelyCollapsed
         "
       />
       <div

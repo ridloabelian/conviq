@@ -10,8 +10,7 @@ describe('#MessageFormatter', () => {
       );
     });
     it('should format correctly', () => {
-      const message =
-        'Conviq is an opensource tool. https://www.conviq.com';
+      const message = 'Conviq is an opensource tool. https://www.conviq.com';
       expect(new MessageFormatter(message).formattedMessage).toMatch(
         '<p>Conviq is an opensource tool. <a href="https://www.conviq.com" class="link" rel="noreferrer noopener nofollow" target="_blank">https://www.conviq.com</a></p>'
       );

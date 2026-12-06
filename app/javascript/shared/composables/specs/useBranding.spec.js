@@ -75,9 +75,7 @@ describe('useBranding', () => {
 
     it('should be case-sensitive for "Conviq"', () => {
       const { replaceInstallationName } = useBranding();
-      const result = replaceInstallationName(
-        'Welcome to conviq and CONVIQ'
-      );
+      const result = replaceInstallationName('Welcome to conviq and CONVIQ');
 
       expect(result).toBe('Welcome to conviq and CONVIQ');
     });
