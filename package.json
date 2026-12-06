@@ -33,9 +33,9 @@
   "dependencies": {
     "@amplitude/analytics-browser": "^2.11.10",
     "@breezystack/lamejs": "^1.2.7",
-    "@conviq/ninja-keys": "1.2.3",
-    "@conviq/prosemirror-schema": "1.3.13",
-    "@conviq/utils": "^0.0.55",
+    "@chatwoot/ninja-keys": "1.2.3",
+    "@chatwoot/prosemirror-schema": "1.3.13",
+    "@chatwoot/utils": "^0.0.55",
     "@formkit/core": "^1.7.2",
     "@formkit/vue": "^1.7.2",
     "@hcaptcha/vue3-hcaptcha": "^1.3.0",

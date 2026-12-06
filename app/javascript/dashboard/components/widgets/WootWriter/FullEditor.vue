@@ -8,18 +8,18 @@ import {
   EditorState,
   Selection,
   imageResizeView,
-} from '@conviq/prosemirror-schema';
+} from '@chatwoot/prosemirror-schema';
 import {
   suggestionsPlugin,
   triggerCharacters,
-} from '@conviq/prosemirror-schema/src/mentions/plugin';
-import imagePastePlugin from '@conviq/prosemirror-schema/src/plugins/image';
-import embedPreviewPlugin from '@conviq/prosemirror-schema/src/plugins/embedPreview';
-import trailingParagraphPlugin from '@conviq/prosemirror-schema/src/plugins/trailingParagraph';
+} from '@chatwoot/prosemirror-schema/src/mentions/plugin';
+import imagePastePlugin from '@chatwoot/prosemirror-schema/src/plugins/image';
+import embedPreviewPlugin from '@chatwoot/prosemirror-schema/src/plugins/embedPreview';
+import trailingParagraphPlugin from '@chatwoot/prosemirror-schema/src/plugins/trailingParagraph';
 import { embeds as markdownEmbeds } from 'dashboard/helper/markdownEmbeds';
 import { toggleMark } from 'prosemirror-commands';
 import { wrapInList } from 'prosemirror-schema-list';
-import { toggleBlockType } from '@conviq/prosemirror-schema/src/menu/common';
+import { toggleBlockType } from '@chatwoot/prosemirror-schema/src/menu/common';
 import { checkFileSizeLimit } from 'shared/helpers/FileHelper';
 import { isEscape } from 'shared/helpers/KeyboardHelpers';
 import { collapseSelection } from 'dashboard/helper/editorHelper';
@@ -482,7 +482,7 @@ export default {
 </template>
 
 <style lang="scss">
-@import '@conviq/prosemirror-schema/src/styles/article.scss';
+@import '@chatwoot/prosemirror-schema/src/styles/article.scss';
 
 .ProseMirror-menubar-wrapper {
   display: flex;

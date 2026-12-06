@@ -3,8 +3,8 @@ import {
   MessageMarkdownTransformer,
   messageSchema,
   Selection,
-} from '@conviq/prosemirror-schema';
-import { replaceVariablesInMessage } from '@conviq/utils';
+} from '@chatwoot/prosemirror-schema';
+import { replaceVariablesInMessage } from '@chatwoot/utils';
 import * as Sentry from '@sentry/vue';
 import camelcaseKeys from 'camelcase-keys';
 import { FORMATTING, MARKDOWN_PATTERNS } from 'dashboard/constants/editor';

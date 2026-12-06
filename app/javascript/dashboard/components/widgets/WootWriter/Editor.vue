@@ -43,11 +43,11 @@ import {
   MessageMarkdownSerializer,
   EditorState,
   Selection,
-} from '@conviq/prosemirror-schema';
+} from '@chatwoot/prosemirror-schema';
 import {
   suggestionsPlugin,
   triggerCharacters,
-} from '@conviq/prosemirror-schema/src/mentions/plugin';
+} from '@chatwoot/prosemirror-schema/src/mentions/plugin';
 
 import {
   appendSignature,
@@ -69,7 +69,7 @@ import {
   hasPressedCommandAndEnter,
   isEscape,
 } from 'shared/helpers/KeyboardHelpers';
-import { createTypingIndicator } from '@conviq/utils';
+import { createTypingIndicator } from '@chatwoot/utils';
 import { checkFileSizeLimit } from 'shared/helpers/FileHelper';
 import { uploadFile } from 'dashboard/helper/uploadHelper';
 
@@ -940,7 +940,7 @@ useEmitter(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, insertContentIntoEditor);
 </template>
 
 <style lang="scss">
-@import '@conviq/prosemirror-schema/src/styles/base.scss';
+@import '@chatwoot/prosemirror-schema/src/styles/base.scss';
 
 .ProseMirror-menubar-wrapper {
   @apply flex flex-col gap-3;
