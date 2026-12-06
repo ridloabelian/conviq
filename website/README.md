@@ -1,34 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Conviq Marketing Website & Billing Gateway
 
-## Getting Started
+Marketing website statis berbasis **Next.js 16** (App Router + static export `output: "export"`) dan **Cloudflare Pages Functions** (`/api/checkout` & `/api/webhook`) untuk checkout Mayar.id serta provisioning lisensi Conviq Enterprise.
 
-First, run the development server:
+## Pengembangan Lokal
+
+Gunakan **pnpm** (`10.34.9`, sesuai `packageManager` di `package.json`):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+cd website
+pnpm install --frozen-lockfile
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Perintah verifikasi sebelum push/deploy:
 
-## Learn More
+```bash
+pnpm run lint
+pnpm run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+Hasil static export akan dihasilkan di `website/out/`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Konfigurasi Environment Variables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 1. Cloudflare Pages Functions (Production / Preview Secrets)
 
-## Deploy on Vercel
+Konfigurasikan di **Cloudflare Dashboard → Workers & Pages → `conviq-website` → Settings → Variables and Secrets**:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Variabel | Wajib | Keterangan |
+| --- | --- | --- |
+| `MAYAR_API_KEY` | Ya | API Key Mayar.id (otomatis mendeteksi sandbox jika mengandung `sandbox`/`test`, selain itu production `https://api.mayar.id`). Digunakan oleh `/api/checkout` dan double-check status invoice di `/api/webhook`. |
+| `MAYAR_WEBHOOK_TOKEN` | Ya | Token rahasia acak (mis. `openssl rand -hex 32`) untuk memvalidasi request masuk dari Mayar.id ke `/api/webhook` serta mengautentikasi forwarding ke Rails header `X-Conviq-Webhook-Token`. |
+| `RAILS_BACKEND_URL` | Ya | Base URL instance Rails Conviq (contoh: `https://app.conviq.id`) untuk endpoint `POST /enterprise/webhooks/mayar`. |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Pastikan nilai `MAYAR_WEBHOOK_TOKEN` pada Cloudflare Pages sama persis dengan environment variable `MAYAR_WEBHOOK_TOKEN` di backend Rails Conviq.
+
+### 2. Next.js Public Widget (Opsional, Build-Time)
+
+Live Chat widget Conviq pada `src/app/layout.tsx` hanya dirender jika kedua variabel berikut diisi saat `pnpm run build`:
+
+- `NEXT_PUBLIC_CONVIQ_BACKEND_URL` (contoh: `https://app.conviq.id`)
+- `NEXT_PUBLIC_CONVIQ_WIDGET_TOKEN` (token inbox website widget Conviq)
+
+## Setup Webhook Mayar.id
+
+Di Dashboard Mayar.id (**Integration → Webhook**), daftarkan URL webhook dengan menyertakan token rahasia pada query string:
+
+```text
+https://conviq-website.pages.dev/api/webhook?token=<MAYAR_WEBHOOK_TOKEN>
+```
+
+(Atau gunakan `https://conviq.id/api/webhook?token=<MAYAR_WEBHOOK_TOKEN>` setelah custom domain aktif. Endpoint `/api/webhook` juga menerima token melalui header `X-Mayar-Webhook-Token` atau `X-Callback-Token`.)
+
+Alur verifikasi `/api/webhook`:
+1. Memvalidasi token secara constant-time (`401` jika tidak cocok, `500` jika `MAYAR_WEBHOOK_TOKEN` / `RAILS_BACKEND_URL` belum dikonfigurasi).
+2. Memproses event pembayaran lunas (`payment.received` / `transaction.paid` atau `data.status` bernilai `paid`/`success`/`true`).
+3. Memvalidasi allowlist paket (`growth`, `business`, `premium`, `enterprise`).
+4. Melakukan verifikasi silang status invoice ke Mayar API (`GET /hl/v1/invoice/{id}`) jika `MAYAR_API_KEY` dan ID invoice tersedia.
+5. Meneruskan payload provisioning ke `${RAILS_BACKEND_URL}/enterprise/webhooks/mayar` dengan header `X-Conviq-Webhook-Token`.
+
+## Auto-Deploy GitHub Actions & Custom Domain (`conviq.id`)
+
+Workflow [`.github/workflows/deploy-website.yml`](../.github/workflows/deploy-website.yml) menjalankan `pnpm install --frozen-lockfile`, `pnpm run lint`, dan `pnpm run build` pada setiap perubahan di `website/**`.
+
+Agar deployment otomatis ke project Cloudflare Pages `conviq-website` berjalan saat push ke `develop` atau `main`:
+
+1. Tambahkan GitHub Repository Secrets di **Settings → Secrets and variables → Actions**:
+   - `CLOUDFLARE_API_TOKEN` (API Token dengan permission *Cloudflare Pages: Edit*)
+   - `CLOUDFLARE_ACCOUNT_ID`
+2. Untuk mengaktifkan domain kustom `conviq.id`:
+   - Daftarkan dan aktifkan zone DNS `conviq.id` di Cloudflare (update nameserver di registrar).
+   - Pada project Pages `conviq-website` → **Custom domains**, tambahkan `conviq.id` dan `www.conviq.id`.
+   - Deploy aplikasi utama Rails pada `app.conviq.id` dan dokumentasi pada `developers.conviq.id` sesuai DNS zone tersebut.
