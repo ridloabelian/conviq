@@ -4,6 +4,40 @@ interface Env {
   RAILS_BACKEND_URL?: string; // e.g., 'https://app.conviq.id'
 }
 
+interface MayarExtraData {
+  accountId?: string;
+  plan?: string;
+  isSelfHosted?: boolean | string;
+}
+
+interface MayarWebhookPayload {
+  event?: string;
+  eventType?: string;
+  email?: string;
+  extraData?: MayarExtraData;
+  data?: {
+    id?: string;
+    invoiceId?: string;
+    paymentLinkId?: string;
+    status?: boolean | string;
+    email?: string;
+    customerEmail?: string;
+    extraData?: MayarExtraData;
+  };
+}
+
+interface MayarInvoiceVerifyResponse {
+  data?: {
+    status?: boolean | string;
+  };
+}
+
+interface RailsProvisionResponse {
+  message?: string;
+  success?: boolean;
+  plan?: string;
+}
+
 const ALLOWED_PLANS = new Set(["growth", "business", "premium", "enterprise"]);
 const PAID_STATUSES = new Set(["paid", "success", "settled"]);
 
@@ -55,7 +89,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     }
 
     // Read the incoming JSON body from Mayar.id
-    const body: any = await context.request.json();
+    const body = (await context.request.json()) as MayarWebhookPayload;
     console.log("Received Webhook from Mayar.id:", JSON.stringify(body));
 
     // Determine event type and payment status
@@ -108,7 +142,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           headers: { Authorization: `Bearer ${apiKey}` },
         });
         if (verifyRes.ok) {
-          const invoiceData: any = await verifyRes.json().catch(() => ({}));
+          const invoiceData = (await verifyRes.json().catch(() => ({}))) as MayarInvoiceVerifyResponse;
           const rawApiStatus =
             typeof invoiceData?.data?.status === "string"
               ? invoiceData.data.status.toLowerCase()
@@ -127,8 +161,9 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         } else {
           console.warn(`Mayar API verification returned HTTP ${verifyRes.status} for ID ${invoiceId}, proceeding after token auth.`);
         }
-      } catch (verifyErr: any) {
-        console.warn("Mayar API verification request error, proceeding after token auth:", verifyErr?.message);
+      } catch (verifyErr: unknown) {
+        const verifyMsg = verifyErr instanceof Error ? verifyErr.message : String(verifyErr);
+        console.warn("Mayar API verification request error, proceeding after token auth:", verifyMsg);
       }
     }
 
@@ -151,7 +186,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       }),
     });
 
-    const railsData: any = await railsResponse.json().catch(() => ({}));
+    const railsData = (await railsResponse.json().catch(() => ({}))) as RailsProvisionResponse;
 
     if (!railsResponse.ok) {
       console.error(`Rails integration error (Status ${railsResponse.status}):`, JSON.stringify(railsData));
@@ -175,10 +210,11 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       }),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("Webhook internal error:", error);
     return new Response(
-      JSON.stringify({ message: "Terjadi kesalahan internal pada webhook receiver.", error: error.message }),
+      JSON.stringify({ message: "Terjadi kesalahan internal pada webhook receiver.", error: errorMessage }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }

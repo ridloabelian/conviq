@@ -1,22 +1,18 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState, Suspense } from "react";
+import { Suspense } from "react";
 import { CheckCircle2, ChevronRight, Home, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
 function SuccessContent() {
   const searchParams = useSearchParams();
-  const [invoiceNo, setInvoiceNo] = useState<string>("");
-  const [plan, setPlan] = useState<string>("");
-
-  useEffect(() => {
-    if (searchParams) {
-      setInvoiceNo(searchParams.get("invoice_no") || searchParams.get("invoice_id") || "INV-" + Math.floor(100000 + Math.random() * 900000));
-      setPlan(searchParams.get("plan") || "Growth");
-    }
-  }, [searchParams]);
+  const plan = searchParams?.get("plan") || "Growth";
+  const invoiceNo =
+    searchParams?.get("invoice_no") ||
+    searchParams?.get("invoice_id") ||
+    "Diproses Otomatis";
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-24 sm:px-6 lg:px-8">
