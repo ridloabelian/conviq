@@ -35,30 +35,35 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const convBackendUrl = process.env.NEXT_PUBLIC_CONVIQ_BACKEND_URL || "";
+  const convWidgetToken = process.env.NEXT_PUBLIC_CONVIQ_WIDGET_TOKEN || "";
+
   return (
     <html lang="id">
       <body className="font-sans antialiased bg-white text-secondary">
         <Navbar />
         <main>{children}</main>
         <Footer />
-        <Script id="conviq-chat-widget" strategy="afterInteractive">
-          {`
-            (function(d,t) {
-              var BASE_URL = process.env.NEXT_PUBLIC_CONVIQ_BACKEND_URL || "http://localhost:3000";
-              var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
-              g.src=BASE_URL+"/packs/js/sdk.js";
-              g.defer=true;
-              g.async=true;
-              s.parentNode.insertBefore(g,s);
-              g.onload=function(){
-                window.conviqSDK.run({
-                  websiteToken: process.env.NEXT_PUBLIC_CONVIQ_WIDGET_TOKEN || "yZ7USzaEs7hrwUAHLGwjbxJ1",
-                  baseUrl: BASE_URL
-                })
-              }
-            })(document,"script");
-          `}
-        </Script>
+        {convBackendUrl && convWidgetToken ? (
+          <Script id="conviq-chat-widget" strategy="afterInteractive">
+            {`
+              (function(d,t) {
+                var BASE_URL = ${JSON.stringify(convBackendUrl)};
+                var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
+                g.src=BASE_URL+"/packs/js/sdk.js";
+                g.defer=true;
+                g.async=true;
+                s.parentNode.insertBefore(g,s);
+                g.onload=function(){
+                  window.conviqSDK.run({
+                    websiteToken: ${JSON.stringify(convWidgetToken)},
+                    baseUrl: BASE_URL
+                  })
+                }
+              })(document,"script");
+            `}
+          </Script>
+        ) : null}
       </body>
     </html>
   );
