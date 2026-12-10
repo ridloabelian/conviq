@@ -1,14 +1,14 @@
 // Moved from editorHelper.spec.js to editorContentHelper.spec.js
 // the mock of conviq/prosemirror-schema is getting conflicted with other specs
 import { getContentNode } from '../editorHelper';
-import { MessageMarkdownTransformer } from '@conviq/prosemirror-schema';
-import { replaceVariablesInMessage } from '@conviq/utils';
+import { MessageMarkdownTransformer } from '@chatwoot/prosemirror-schema';
+import { replaceVariablesInMessage } from '@chatwoot/utils';
 
-vi.mock('@conviq/prosemirror-schema', () => ({
+vi.mock('@chatwoot/prosemirror-schema', () => ({
   MessageMarkdownTransformer: vi.fn(),
 }));
 
-vi.mock('@conviq/utils', () => ({
+vi.mock('@chatwoot/utils', () => ({
   replaceVariablesInMessage: vi.fn(),
 }));
 

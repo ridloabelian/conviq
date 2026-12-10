@@ -441,8 +441,8 @@ export default function PricingPage() {
       } else {
         throw new Error("URL checkout tidak ditemukan.");
       }
-    } catch (err: any) {
-      setErrorMsg(err.message || "Terjadi kesalahan koneksi. Silakan coba lagi.");
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Terjadi kesalahan koneksi. Silakan coba lagi.");
     } finally {
       setIsSubmitting(false);
     }

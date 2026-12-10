@@ -10,8 +10,7 @@ describe('#MessageFormatter', () => {
       );
     });
     it('should format correctly', () => {
-      const message =
-        'Conviq is an opensource tool. https://www.conviq.com';
+      const message = 'Conviq is an opensource tool. https://www.conviq.com';
       expect(new MessageFormatter(message).formattedMessage).toMatch(
         '<p>Conviq is an opensource tool. <a href="https://www.conviq.com" class="link" rel="noreferrer noopener nofollow" target="_blank">https://www.conviq.com</a></p>'
       );
@@ -32,6 +31,13 @@ describe('#MessageFormatter', () => {
         `<h3>opensource</h3>
 <h2>tool</h2>`
       );
+    });
+
+    it('should not render a setext heading when text is followed by "--"', () => {
+      const message = 'hy\n\n\\\n\\-\\-\n\nHello there';
+      const result = new MessageFormatter(message).formattedMessage;
+      expect(result).not.toMatch('<h2>');
+      expect(result).not.toMatch('<h1>');
     });
   });
 

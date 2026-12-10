@@ -37,6 +37,11 @@ RSpec.describe 'Enterprise::Webhooks::MayarController', type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
       end
 
+      it 'returns unprocessable_entity if plan is invalid' do
+        post '/enterprise/webhooks/mayar', headers: headers, params: { accountId: account.id, plan: 'unknown_tier' }
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
       it 'returns not_found if account does not exist' do
         post '/enterprise/webhooks/mayar', headers: headers, params: { accountId: 999_999, plan: 'growth' }
         expect(response).to have_http_status(:not_found)

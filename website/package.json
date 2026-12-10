@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "deploy": "npm run build && npx wrangler pages deploy out --project-name=conviq-website"
+    "deploy": "pnpm run build && npx wrangler pages deploy out --project-name=conviq-website"
   },
   "dependencies": {
     "framer-motion": "^12.39.0",
@@ -25,5 +25,6 @@
     "eslint-config-next": "16.2.6",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "packageManager": "pnpm@10.34.9"
 }

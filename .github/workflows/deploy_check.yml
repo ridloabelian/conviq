@@ -11,9 +11,13 @@ concurrency:
   group: pr-${{ github.workflow }}-${{ github.head_ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   deployment_check:
     name: Check Deployment
+    if: vars.HEROKU_REVIEW_APPS_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Install jq
@@ -47,4 +51,3 @@ jobs:
           done
           echo "Deployment failed after $max_attempts attempts"
           exit  1
-          fi

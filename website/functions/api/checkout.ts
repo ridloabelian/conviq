@@ -2,9 +2,31 @@ interface Env {
   MAYAR_API_KEY?: string;
 }
 
+interface CheckoutRequestBody {
+  name?: string;
+  email?: string;
+  mobile?: string;
+  accountId?: string;
+  plan?: string;
+  isSelfHosted?: boolean;
+}
+
+interface MayarInvoiceResponse {
+  message?: string;
+  id?: string;
+  link?: string;
+  url?: string;
+  paymentUrl?: string;
+  data?: {
+    id?: string;
+    link?: string;
+    url?: string;
+  };
+}
+
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {
-    const body: any = await context.request.json();
+    const body = (await context.request.json()) as CheckoutRequestBody;
     const { name, email, mobile, accountId, plan, isSelfHosted } = body;
 
     // Validate inputs
@@ -81,7 +103,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       body: JSON.stringify(payload)
     });
 
-    const data: any = await response.json();
+    const data = (await response.json()) as MayarInvoiceResponse;
 
     if (!response.ok) {
       return new Response(
@@ -102,9 +124,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
 
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
     return new Response(
-      JSON.stringify({ message: "Terjadi kesalahan internal pada server.", error: error.message }),
+      JSON.stringify({ message: "Terjadi kesalahan internal pada server.", error: errorMessage }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
